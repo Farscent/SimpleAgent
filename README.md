@@ -203,13 +203,3 @@ This is a learning project, and the simple approach has limits:
 - The assistant cannot make reservations, place orders, process payments, or check live table availability.
 
 My next steps would be to evaluate more real FAQ questions, improve the supported query patterns, check the interface on different screen sizes, and verify a public deployment.
-
-## Acknowledgments and licensing
-
-This project was developed from the IBM lab *Building AI Agents from Scratch with Python*, originally credited to **Sowmyaa** and **Sathya Priya**. The original notebook states: **? Copyright IBM Corporation. All rights reserved.**
-
-The course provided the foundation. My additions focus on extending the agents into a usable web app, improving reliability, and documenting and testing the system. This is a personal learning project and is not affiliated with or endorsed by IBM.
-
-Redistribution rights for the course materials and restaurant PDF have not been confirmed. PyMuPDF also has AGPL/commercial licensing requirements that need to be considered before public hosting. No separate license has been selected for my additions yet. See [NOTICE.md](NOTICE.md) for more information.
-
-API keys belong in the ignored local `.env` file or deployment secrets, never in committed code. The original notebook contains an exposed credential; that key should be rotated before publication, and the notebook should remain excluded from public distribution.
