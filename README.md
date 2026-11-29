@@ -1,160 +1,215 @@
-# The Daily Dish — Intelligent Multi-Agent Assistant
+# The Daily Dish - AI Agent Project
 
-A weather and restaurant assistant built from scratch with Python, natural language preprocessing, TF-IDF retrieval and session memory. Learn the mechanisms behind agents, then use the same code through a four-section Streamlit application. **No LLMs or agent orchestration frameworks.**
+This is my personal project based on the IBM lab *Building AI Agents from Scratch with Python*. I started with the course's weather and restaurant agents and extended them into a Streamlit web app.
 
-**Status:** locally implemented and tested; not publicly deployed. The original restaurant PDF was not supplied and could not be retrieved in this environment. Restaurant answers require an authorized PDF; live weather requires your own new OpenWeather key. The app starts with helpful messages when either is missing. No restaurant information is fabricated.
+I wanted to understand how an agent can decide which tool to use, find relevant information, and remember parts of a conversation. The project uses Python rules, TF-IDF, and cosine similarity. It does not use ChatGPT, other large language models, or agent frameworks.
 
-## Background and objectives
+## What the project does
 
-This project extends the IBM lab *Building AI Agents from Scratch with Python* by **Sowmyaa** and **Sathya Priya**. The original introduces dictionary memory, a weather API agent, PDF-based restaurant retrieval and keyword routing. This extension preserves that educational approach while adding reliable boundaries, contextual follow-ups, isolated sessions, a professional web interface, tests and deployment preparation.
+The assistant handles two main types of questions:
 
-The problem is concrete: interpret a question, choose an information source, retrieve supported information and retain enough context for a follow-up. The goal is understandable software engineering rather than an opaque AI framework. The original notebook remains byte-for-byte unchanged, including its authorship and outputs.
+- **Weather:** gets current weather for a city using OpenWeather, including temperature, conditions, humidity, and wind when available.
+- **Restaurant information:** searches a FAQ PDF for answers about The Daily Dish, such as its location, opening hours, and reservation information.
 
-## What you can do
+It also keeps some context during a session. For example, after asking about weather in Jakarta, you can ask "How humid is it there?" without repeating the city. You can clear the conversation to reset this memory.
 
-- **Home / Getting Started:** introduction, capability cards, four-step guide and Start Chatting action.
-- **AI Assistant:** conversation bubbles, interactive suggestions, bounded history, clear action, agent labels, structured weather metrics and optional source diagnostics.
-- **FAQ:** application-specific explanations, separate from the restaurant's document.
-- **About the Project:** architecture, technical concepts, evolution, limitations and acknowledgments.
-- Ask current weather for named cities, then supported follow-ups such as “How humid is it there?”. Compare the latest reading with the previous retrieved observation in this session.
-- Retrieve restaurant answers directly from a supplied FAQ PDF using normalized questions, TF-IDF and cosine similarity. Reject weak or ambiguous matches. Clear messages handle absent knowledge.
-- Inspect source, processed query, selected agent, routing intent and retrieval score. Cosine similarity is **not a probability**.
+The app has four sections: **Home**, **AI Assistant**, **FAQ**, and **About the Project**. The chat includes suggested questions, weather metrics, and an optional explanation of how each answer was found.
 
-## Architecture
+## What I built on top of the course
+
+The original lab provided the starting point: a memory agent, a weather agent, a restaurant agent, query preprocessing, and basic routing.
+
+For this version, I added:
+
+- A Streamlit interface instead of only a terminal chat loop.
+- City selection from questions instead of always using one fixed city.
+- Follow-up questions using session memory, with separate memory for each user.
+- HTTPS requests, timeouts, and clearer handling of API errors.
+- More consistent query normalization and checks for weak or ambiguous FAQ matches.
+- Separate Python modules so the app and enhanced notebook use the same agent logic.
+- Automated tests, a small retrieval evaluation, and deployment instructions.
+
+I kept the original notebook unchanged and created a separate enhanced notebook to explain the changes.
+
+## How it works
 
 ```mermaid
 flowchart LR
-    UI[Streamlit UI] --> C[Chatbot]
-    C --> P[QueryProcessor]
-    C --> R[QueryRouter]
-    R --> W[WeatherAgent]
-    R --> D[DailyDishAgent]
-    C <--> M[Session MemoryAgent]
+    UI[Streamlit app] --> C[Chatbot]
+    C --> P[Query processor]
+    C --> R[Query router]
+    R --> W[Weather agent]
+    R --> D[Restaurant agent]
+    C <--> M[Session memory]
     W <--> M
-    W --> API[OpenWeather current weather HTTPS]
-    D --> PDF[Authorized FAQ PDF]
+    W --> API[OpenWeather API]
+    D --> PDF[Restaurant FAQ PDF]
 ```
 
-`Chatbot` owns each user's memory and coordinates the agents. `QueryProcessor` normalizes lexical forms; `QueryRouter` applies transparent token rules. `DailyDishAgent` indexes FAQ **questions**, ranks them by cosine similarity and returns the associated **verbatim extracted answer**. Its conservative policy uses a 0.30 cutoff, topic/coverage checks and a 0.06 close-match margin. These heuristics need evaluation on the actual document. `WeatherAgent` calls one current-weather endpoint with timeouts and safe errors; the last successful city and up to 20 city readings remain in session memory. The web chat and memory retain at most 40 recent entries each, and reset together.
+The **query processor** normalizes text and handles a small set of synonyms. The **router** uses rules to choose an agent, respond to greetings and help questions, or ask for clarification.
 
-This is a coordinated set of specialized components, not an autonomous planner. Query routing and retrieval can be explained line by line.
+The **weather agent** calls OpenWeather's current weather API. It remembers the last successful city and previously retrieved observations within the session.
 
-## Technologies and structure
+The **restaurant agent** extracts question-and-answer pairs from a PDF. TF-IDF gives more weight to useful words, and cosine similarity compares the user's question with the FAQ questions. If a match passes the retrieval checks, the agent returns the answer from the document. It does not generate new restaurant information. The similarity score is a measure of word overlap, not a probability that the answer is correct.
 
-Python 3.13 · Streamlit · scikit-learn · requests · PyMuPDF · python-dotenv · pytest · Jupyter/nbclient. Runtime dependencies are pinned; no NLTK data downloads are needed.
+The **memory agent** stores a limited amount of temporary context in a Python dictionary. There is no conversation database or permanent user profile.
+
+## What I learned
+
+This project helped me connect several concepts in one application:
+
+- Splitting a task between agents with different responsibilities.
+- Routing natural language questions using simple, understandable rules.
+- Turning text into TF-IDF vectors and comparing them with cosine similarity.
+- Connecting to an external API and handling failures.
+- Keeping useful context without needing a database.
+- Separating notebook experiments from reusable application code.
+- Testing features without relying on live API calls.
+
+## Tools used
+
+Python 3.13, Streamlit, scikit-learn, requests, PyMuPDF, python-dotenv, pytest, and Jupyter.
+
+## Project structure
 
 ```text
-Building AI Agents from Scratch - Weather Agent Daily Dish.ipynb  # private, untouched
-notebooks/
-  Building AI Agents from Scratch - Enhanced Multi-Agent System.ipynb
+app.py                      # Streamlit interface
 src/
-  agents.py                 # memory, weather, PDF parsing and retrieval
-  query_processor.py        # normalization, rules and city extraction
-  chatbot.py                # session orchestration
-app.py                      # four-section Streamlit interface
-data/README.md              # how to supply an authorized FAQ PDF
-tests/                      # weather mocks, PDF, routing, memory and UI tests
-scripts/                    # evaluation, notebook validation, integrity, packaging
-.streamlit/config.toml      # theme and runtime defaults
-docs/DEPLOYMENT.md          # local + Community Cloud instructions
-docs/TEST_REPORT.md         # actual results, failures and outstanding checks
-docs/evaluation.json        # reproducible per-query retrieval results
-IMPLEMENTATION_PLAN.md
-NOTICE.md                   # authorship, credential and licensing constraints
+  agents.py                 # Memory, weather, and restaurant agents
+  query_processor.py        # Text processing, routing, and city extraction
+  chatbot.py                # Connects the components
+notebooks/                  # Enhanced educational notebook
+data/                       # Local restaurant FAQ PDF and setup notes
+tests/                      # Automated tests and synthetic test data
+scripts/                    # Evaluation, notebook checks, and packaging
+docs/                       # Deployment guide and test results
+.streamlit/config.toml      # App theme and settings
 requirements.txt
 requirements-dev.txt
 .env.example
+IMPLEMENTATION_PLAN.md
+NOTICE.md
 ```
 
-All original repository content was preserved. App code, enhanced notebook, tests, assets/configuration and documentation are new files. The deployed application never executes a notebook.
+The original reference is `Building AI Agents from Scratch - Weather Agent Daily Dish.ipynb`. The enhanced version is `notebooks/Building AI Agents from Scratch - Enhanced Multi-Agent System.ipynb`. Both are kept out of the public deployment package while redistribution permissions are unresolved.
 
-## Run locally
+## Run it locally
+
+Create and activate a virtual environment:
 
 ```bash
 python -m venv .venv
-# Activate .venv with your platform's standard command, then:
-pip install -r requirements.txt
-streamlit run app.py
 ```
 
-Open http://localhost:8501. Without configuration, routing/help work and unavailable integrations explain how to enable them.
+On Windows PowerShell:
 
-Copy `.env.example` to `.env` and replace the placeholder using a **new** key:
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+On macOS or Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Install the dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Copy `.env.example` to `.env` and add your own OpenWeather key:
 
 ```dotenv
-OPENWEATHER_API_KEY=your_new_private_key
+OPENWEATHER_API_KEY=your_api_key_here
 DEFAULT_CITY=Jakarta
 RESTAURANT_PDF_PATH=data/The-Daily-Dish-FAQ.pdf
 ```
 
-Alternatively configure these exact names in Streamlit Secrets. The environment takes precedence. Do not commit `.env` or `.streamlit/secrets.toml`. The credential-like suffix from the project brief is intentionally not used as an environment-variable name.
+Place an authorized copy of the restaurant FAQ PDF at that path. See [data setup](data/README.md) for the source and supported format. The restaurant agent expects extractable text with `Q:` and `A:` blocks; it cannot read scanned pages without OCR.
 
-If `dotenv` is missing, the application still starts using environment variables or Streamlit Secrets. Loading `.env` files requires the **python-dotenv** package: install it with `python -m pip install python-dotenv`, then launch with `python -m streamlit run app.py` so installation and startup use the same Python environment.
-
-Supply a legally usable, text-based PDF at the configured path; see [knowledge-base instructions](data/README.md). The app does not silently use the synthetic test data. Restart the app after changing its configuration or PDF. For restaurant-relative weather, the location answer must contain an explicit supported city clause; otherwise the assistant asks you to name the city. Jakarta is a configurable general-weather default, **not** a claim about the restaurant's location.
-
-## Example conversations
-
-```text
-You: What is the weather in New York?
-Assistant: Current conditions and available metrics from OpenWeather.
-You: How humid is it there?
-Assistant: Retrieves current conditions for the last successful weather city.
-```
-
-Restaurant examples, subject to the actual PDF: “Where is The Daily Dish located?”, “What are the opening hours?”, “How can I make a reservation?”, “What food do you serve?”, “Are vegetarian options available?”, “Do you provide delivery?”, “What payment methods are accepted?”. Answers absent from the FAQ are rejected; the system does not perform reservations, payments, orders or live availability checks.
-
-## Educational notebooks
-
-The **original** remains at its exact location as a read-only baseline. The **enhanced lab** contains 28 cells (13 executable code cells): objectives, theory, memory, weather, PDF parsing, normalization, TF-IDF, cosine similarity, routing, integration, failure handling, evaluation and comparison. Each meaningful improvement is preceded by Markdown covering overview, motivation, theory, implementation, comparison and demonstration.
-
-The enhanced notebook imports the same modules as the app and displays their implementations with `inspect.getsource`, preventing duplicate agent logic from drifting. It runs top to bottom without network credentials using explicitly labeled synthetic fixtures and weather mocks. Install `requirements-dev.txt` before opening it in Jupyter. `ask('your question')` supports manual interaction without a blocking loop. The actual authorized PDF is loaded conditionally if available.
-
-Both notebooks are excluded from the public deployment archive while course-material redistribution rights remain unresolved. Generated executed outputs stay in ignored `tmp/`.
-
-## Testing and evaluation
+Start the app:
 
 ```bash
-pip install -r requirements-dev.txt
-python -m pytest -q
-python -m scripts.evaluate
-python scripts/validate_notebook.py
-python scripts/verify_integrity.py
+python -m streamlit run app.py
 ```
 
-See [actual testing results](docs/TEST_REPORT.md). The original vectorizer/query expansion and 0.08 cutoff are reproduced without executing the original notebook. On the small synthetic fixture, both retrievers match all 7 exact questions; enhanced retrieval correctly handles 8/8 development and 8/8 distinct holdout examples, compared with 3/8 and 2/8 for the reproduced baseline. The holdout set has been inspected during debugging and is now regression coverage, **not an untouched independent benchmark**. These counts do not establish production accuracy or improvement on the original FAQ. Detailed outcomes and threshold sweeps are in [evaluation.json](docs/evaluation.json).
+Open the local URL shown in the terminal, usually http://localhost:8501. Restart the app after changing the key or PDF.
+
+You can also use environment variables or Streamlit Secrets. If the key or PDF is missing, the app explains which feature needs configuration. Jakarta is the default weather city; it is not assumed to be the restaurant's location.
+
+If you get a missing `dotenv` error or your `.env` is not loading, install the package in the same environment:
+
+```bash
+python -m pip install python-dotenv
+```
+
+The app can still use environment variables or Streamlit Secrets without this package.
+
+## Questions to try
+
+- What is the weather in New York?
+- What is the temperature in Yogyakarta?
+- How humid is Jakarta?
+- How humid is it there?
+- Where is The Daily Dish located?
+- What are the restaurant's opening hours?
+- How can I make a reservation?
+- Does the restaurant offer vegetarian options?
+
+Restaurant answers depend on what is actually in the PDF. Asking about weather near the restaurant also requires a city that the app can identify from its documented location.
+
+## Notebooks
+
+The original notebook is the course reference and has been left byte-for-byte unchanged. The enhanced notebook explains the improvements through Markdown, code, and demonstrations. It imports the same modules as the app so there are not two different implementations to maintain.
+
+To run the enhanced notebook, install `requirements-dev.txt` and open it in Jupyter. Its default demonstrations use clearly labeled synthetic FAQ data and mocked weather responses, so they can run without an API key. These examples are not real restaurant facts or live weather readings.
+
+## Testing
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+python -m scripts.evaluate
+```
+
+The latest local test run passed **72 tests**. These cover weather API responses and failures, PDF parsing, retrieval, routing, memory, and Streamlit interactions. All **13 code cells** in the enhanced notebook also executed successfully.
+
+The retrieval evaluation uses a small synthetic dataset. It compares the original retrieval approach with the updated version using exact questions, paraphrases, irrelevant questions, and ambiguous questions. It is useful for checking behavior, but it does not establish accuracy on the real restaurant PDF. The holdout examples were also inspected during debugging, so they are now regression tests rather than an independent benchmark.
+
+More details are in the [test report](docs/TEST_REPORT.md) and [evaluation results](docs/evaluation.json). Real API behavior, retrieval against the actual restaurant document, and desktop/mobile browser checks still need further validation.
 
 ## Deployment
 
-Follow the [step-by-step Community Cloud guide](docs/DEPLOYMENT.md), including repository preparation, dependencies, API setup, secret settings, entry point, smoke tests and troubleshooting.
+The app is prepared for Streamlit Community Cloud, using `app.py` as the entry point. There is no verified public deployment URL yet.
+
+See the [deployment guide](docs/DEPLOYMENT.md) for GitHub setup, secrets, dependencies, and checks to run after deploying. The packaging script creates an app-only archive:
 
 ```bash
 python scripts/package_public.py
 ```
 
-The source allowlist produces `dist/daily-dish-app.zip`, excluding credentials, both notebooks, PDFs and local outputs. Review it, resolve the licensing prerequisites, supply only authorized documents, push the reviewed app files to your GitHub repository and select `app.py` in Streamlit Community Cloud. A live URL will only be reported after actual deployment and verification. No account access, external publication or cloud deployment was performed here.
+It excludes local secrets, PDFs, and both notebooks. Check the document and dependency licenses before publishing, and only include a restaurant PDF if you have permission to redistribute it.
 
-## Limitations and future work
+## Limitations and next steps
 
-- English lexical rules support a limited set of intents and city patterns. They can reject valid paraphrases or miss unsupported specifics. Ask one topic at a time; some multi-intent questions receive clarification.
-- TF-IDF measures lexical overlap, not full semantic understanding. Similarity thresholds, vocabulary coverage and topic rejection reduce errors but cannot eliminate them.
-- Actual restaurant retrieval and its city extraction cannot be verified until the authorized original PDF is supplied. Layouts outside the Q:/A: format and scanned documents require additional work.
-- Weather depends on OpenWeather credentials, quota, availability and response fields. No forecasts or historical weather are implemented. Previous session observations can repeat the same API timestamp and should not be interpreted as a measured trend.
-- Session memory is transient and bounded. No user database, persistent conversation tracking or cross-session memory is implemented. Application history is not written to disk; hosting infrastructure may retain operational logs.
-- Fresh dependency installation, live API behavior and deployed browser behavior require network/account access beyond the completed local checks.
+This is a learning project, and the simple approach has limits:
 
-Reasonable next steps are a larger independently labeled real-FAQ evaluation, document-specific parser validation, broader supported language patterns, accessibility checks in real browsers and a reviewed deployment. These are future work, not shipped capabilities.
+- Rules can miss unfamiliar wording or route some questions incorrectly.
+- TF-IDF compares words, so it can miss meaning or return an imperfect match. Retrieval thresholds still need evaluation on the real FAQ.
+- Weather depends on the API key, service availability, and request limits. Only current weather is supported; previous session readings are not historical weather data or forecasts.
+- Memory only lasts within the active session and keeps a limited amount of context.
+- The assistant cannot make reservations, place orders, process payments, or check live table availability.
 
-## Attribution, licensing and security
+My next steps would be to evaluate more real FAQ questions, improve the supported query patterns, check the interface on different screen sizes, and verify a public deployment.
 
-Original authors: **Sowmyaa** and **Sathya Priya**. **© Copyright IBM Corporation. All rights reserved.** The independent extension contributes reusable modules, robust agent handling, educational demonstrations, web UX, tests and deployment utilities. Original attribution is retained in both the enhanced lab and About page. IBM redistribution permission has not been established; do not infer permission from the course asset's public URL.
+## Acknowledgments and licensing
 
-**The original contains a hardcoded credential. Revoke/regenerate it before any publication.** It has not been copied into new files. If it was tracked in another Git repository, historical copies remain exposed even after deleting the current value; history remediation needs a separate authorized plan. This workspace initially had no Git repository.
+This project was developed from the IBM lab *Building AI Agents from Scratch with Python*, originally credited to **Sowmyaa** and **Sathya Priya**. The original notebook states: **? Copyright IBM Corporation. All rights reserved.**
 
-No license for your new contributions has been selected on your behalf. **PyMuPDF has AGPL/commercial licensing**, which must be resolved for public hosting/distribution alongside document permissions. See [NOTICE.md](NOTICE.md) for details and third-party acknowledgments.
+The course provided the foundation. My additions focus on extending the agents into a usable web app, improving reliability, and documenting and testing the system. This is a personal learning project and is not affiliated with or endorsed by IBM.
 
-Original SHA-256 before and after development:
+Redistribution rights for the course materials and restaurant PDF have not been confirmed. PyMuPDF also has AGPL/commercial licensing requirements that need to be considered before public hosting. No separate license has been selected for my additions yet. See [NOTICE.md](NOTICE.md) for more information.
 
-```text
-0a5596757d250516659a9d58c59b22975c04ffb86d398aecbf4e1936f1bf5899
-```
+API keys belong in the ignored local `.env` file or deployment secrets, never in committed code. The original notebook contains an exposed credential; that key should be rotated before publication, and the notebook should remain excluded from public distribution.
