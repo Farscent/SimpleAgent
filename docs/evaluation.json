@@ -1,0 +1,235 @@
+{
+  "dataset": "Synthetic educational fixture, NOT the original restaurant PDF",
+  "method": "Retrieval only; original normalization/vectorizer/0.08 cutoff reproduced without executing the original notebook. Enhanced uses normalized questions/queries, coverage and topic gates and tie margin. The distinct holdout set was inspected during debugging and now serves as regression coverage, not an untouched independent benchmark. No general accuracy claim.",
+  "threshold": 0.3,
+  "summary": {
+    "exact": {
+      "count": 7,
+      "original_correct": 7,
+      "enhanced_correct": 7
+    },
+    "development": {
+      "count": 8,
+      "original_correct": 3,
+      "enhanced_correct": 8
+    },
+    "holdout": {
+      "count": 8,
+      "original_correct": 2,
+      "enhanced_correct": 8
+    }
+  },
+  "threshold_sweep_development": {
+    "0.08": {
+      "count": 8,
+      "original_correct": 3,
+      "enhanced_correct": 8
+    },
+    "0.2": {
+      "count": 8,
+      "original_correct": 3,
+      "enhanced_correct": 8
+    },
+    "0.3": {
+      "count": 8,
+      "original_correct": 3,
+      "enhanced_correct": 8
+    },
+    "0.4": {
+      "count": 8,
+      "original_correct": 3,
+      "enhanced_correct": 7
+    },
+    "0.5": {
+      "count": 8,
+      "original_correct": 3,
+      "enhanced_correct": 7
+    }
+  },
+  "rows": [
+    {
+      "split": "exact",
+      "query": "Where is the restaurant located?",
+      "expected": 0,
+      "original": 0,
+      "enhanced": 0,
+      "enhanced_score": 1.0
+    },
+    {
+      "split": "exact",
+      "query": "What are the opening hours?",
+      "expected": 1,
+      "original": 1,
+      "enhanced": 1,
+      "enhanced_score": 1.0
+    },
+    {
+      "split": "exact",
+      "query": "How can I make a reservation?",
+      "expected": 2,
+      "original": 2,
+      "enhanced": 2,
+      "enhanced_score": 1.0
+    },
+    {
+      "split": "exact",
+      "query": "What food does the restaurant serve?",
+      "expected": 3,
+      "original": 3,
+      "enhanced": 3,
+      "enhanced_score": 1.0
+    },
+    {
+      "split": "exact",
+      "query": "Does the restaurant offer vegetarian options?",
+      "expected": 4,
+      "original": 4,
+      "enhanced": 4,
+      "enhanced_score": 1.0
+    },
+    {
+      "split": "exact",
+      "query": "Does the restaurant provide delivery services?",
+      "expected": 5,
+      "original": 5,
+      "enhanced": 5,
+      "enhanced_score": 1.0
+    },
+    {
+      "split": "exact",
+      "query": "What payment methods are accepted?",
+      "expected": 6,
+      "original": 6,
+      "enhanced": 6,
+      "enhanced_score": 1.0
+    },
+    {
+      "split": "development",
+      "query": "How do I book?",
+      "expected": 2,
+      "original": null,
+      "enhanced": 2,
+      "enhanced_score": 0.5774
+    },
+    {
+      "split": "development",
+      "query": "What time do you open?",
+      "expected": 1,
+      "original": null,
+      "enhanced": 1,
+      "enhanced_score": 0.8944
+    },
+    {
+      "split": "development",
+      "query": "What cuisine do you serve?",
+      "expected": 3,
+      "original": 3,
+      "enhanced": 3,
+      "enhanced_score": 0.7843
+    },
+    {
+      "split": "development",
+      "query": "Where is your address?",
+      "expected": 0,
+      "original": 0,
+      "enhanced": 0,
+      "enhanced_score": 1.0
+    },
+    {
+      "split": "development",
+      "query": "Do you deliver?",
+      "expected": 5,
+      "original": null,
+      "enhanced": 5,
+      "enhanced_score": 0.3921
+    },
+    {
+      "split": "development",
+      "query": "Who won the world cup?",
+      "expected": null,
+      "original": null,
+      "enhanced": null,
+      "enhanced_score": 0.0
+    },
+    {
+      "split": "development",
+      "query": "location reservation",
+      "expected": null,
+      "original": 0,
+      "enhanced": null,
+      "enhanced_score": 0.6325
+    },
+    {
+      "split": "development",
+      "query": "menu for quantum physics",
+      "expected": null,
+      "original": 3,
+      "enhanced": null,
+      "enhanced_score": 0.7843
+    },
+    {
+      "split": "holdout",
+      "query": "Can I reserve a table?",
+      "expected": 2,
+      "original": null,
+      "enhanced": 2,
+      "enhanced_score": 0.5774
+    },
+    {
+      "split": "holdout",
+      "query": "When are you closing?",
+      "expected": 1,
+      "original": null,
+      "enhanced": 1,
+      "enhanced_score": 0.8944
+    },
+    {
+      "split": "holdout",
+      "query": "What dishes are served?",
+      "expected": 3,
+      "original": null,
+      "enhanced": 3,
+      "enhanced_score": 0.7843
+    },
+    {
+      "split": "holdout",
+      "query": "Are meatless options available?",
+      "expected": 4,
+      "original": 4,
+      "enhanced": 4,
+      "enhanced_score": 0.6792
+    },
+    {
+      "split": "holdout",
+      "query": "Can I pay by card?",
+      "expected": 6,
+      "original": null,
+      "enhanced": 6,
+      "enhanced_score": 0.4472
+    },
+    {
+      "split": "holdout",
+      "query": "What is the chef's salary?",
+      "expected": null,
+      "original": null,
+      "enhanced": null,
+      "enhanced_score": 0.0
+    },
+    {
+      "split": "holdout",
+      "query": "Does it offer vegan sushi?",
+      "expected": null,
+      "original": 4,
+      "enhanced": null,
+      "enhanced_score": 0.6204
+    },
+    {
+      "split": "holdout",
+      "query": "restaurant bitcoin price",
+      "expected": null,
+      "original": 0,
+      "enhanced": null,
+      "enhanced_score": 0.0
+    }
+  ]
+}

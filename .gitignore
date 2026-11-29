@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+data/*.pdf
+dist/
+tmp/
+.ipynb_checkpoints/
+# Credential exposure and unresolved third-party redistribution rights
+/Building AI Agents from Scratch - Weather Agent Daily Dish.ipynb
+/notebooks/*.ipynb
